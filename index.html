@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Minha Amiga</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --azul-pastel: #d1e9ff;
+            --fonte-pena: 'Dancing Script', cursive;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- TELA DE ENTRADA --- */
+        #tela-entrada {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        #video-fundo {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: -1;
+        }
+
+        .btn-start {
+            background: none; border: none; cursor: pointer;
+            transition: transform 0.3s; z-index: 10;
+        }
+
+        .btn-start svg { width: 60px; fill: white; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); }
+        .btn-start:hover { transform: scale(1.1); }
+
+        /* --- MENU PRINCIPAL --- */
+        #menu-principal {
+            width: 100%; height: 100%; background-color: var(--azul-pastel);
+            display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap;
+        }
+
+        .item-menu {
+            text-align: center; cursor: pointer; transition: 0.3s; width: 150px;
+        }
+
+        .item-menu img { width: 80px; height: 80px; margin-bottom: 10px; }
+        .item-menu:hover { transform: translateY(-10px); }
+
+        /* --- PÁGINAS DE CONTEÚDO --- */
+        .pagina {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--azul-pastel); overflow-y: auto; padding: 50px 20px;
+            box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .btn-voltar {
+            position: fixed; top: 20px; left: 20px; background: none; border: none;
+            cursor: pointer; z-index: 100;
+        }
+        .btn-voltar svg { width: 30px; fill: #555; opacity: 0.6; }
+
+        /* Galeria */
+        .grid-galeria {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px; width: 90%; max-width: 1000px;
+        }
+
+        .polaroid {
+            background: white; padding: 10px 10px 30px 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); transform: rotate(-2deg);
+        }
+        .polaroid img { width: 100%; height: 180px; object-fit: cover; }
+        .polaroid:nth-child(even) { transform: rotate(2deg); }
+
+        /* Carta */
+        .texto-carta {
+            font-family: var(--fonte-pena); font-size: 1.8rem; line-height: 1.6;
+            max-width: 600px; text-align: center; color: #333; padding: 20px;
+        }
+
+        /* Música */
+        .player-container { text-align: center; }
+        .btn-audio { 
+            margin-top: 15px; padding: 10px 20px; border-radius: 20px;
+            border: 1px solid #ccc; background: white; cursor: pointer;
+        }
+
+        /* Jogo da Memória */
+        .jogo-container {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+            perspective: 1000px; max-width: 400px;
+        }
+        .card {
+            width: 80px; height: 110px; position: relative;
+            transform-style: preserve-3d; transition: transform 0.5s; cursor: pointer;
+        }
+        .card.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; border-radius: 5px;
+        }
+        .card-back { background: url('ouro.jpg') center/cover; }
+        .card-front { transform: rotateY(180deg); background: white; padding: 5px; box-sizing: border-box; }
+        .card-front img { width: 100%; height: 100%; object-fit: cover; }
+
+        #mensagem-vitoria { text-align: center; }
+        #mensagem-vitoria img { width: 200px; }
+        #timer-memorize { font-size: 2rem; color: #555; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="tela-entrada">
+        <video id="video-fundo" autoplay muted loop playsinline>
+            <source src="a.mp4" type="video/mp4">
+        </video>
+        <button class="btn-start" onclick="irParaMenu()">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+    </div>
+
+    <div id="menu-principal" class="hidden">
+        <div class="item-menu" onclick="abrirPagina('pag-galeria')">
+            <img src="galeria.png" alt="Galeria">
+            <p>Galeria</p>
+        </div>
+        <div class="item-menu" onclick="abrirPagina('pag-carta')">
+            <img src="carta.png" alt="Carta">
+            <p>De: Mim</p>
+        </div>
+        <div class="item-menu" onclick="abrirPagina('pag-musica')">
+            <img src="musica.png" alt="Música">
+            <p>Nossa Música</p>
+        </div>
+        <div class="item-menu" onclick="abrirPagina('pag-jogo'); iniciarJogo();">
+            <img src="jogo.png" alt="Jogo">
+            <p>Jogo</p>
+        </div>
+    </div>
+
+    <div id="pag-galeria" class="pagina hidden">
+        <button class="btn-voltar" onclick="voltarMenu()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <div class="grid-galeria" id="container-fotos"></div>
+    </div>
+
+    <div id="pag-carta" class="pagina hidden">
+        <button class="btn-voltar" onclick="voltarMenu()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <div class="texto-carta">
+            Amiga, que alegria ter você na minha vida! Sua luz ilumina meus dias, seu sorriso acalma meu coração e sua amizade é um dos presentes mais lindos que Deus me deu. Que a felicidade te abrace todos os dias, que seus sonhos floresçam e que você nunca esqueça o quanto é especial. Estarei sempre aqui, torcendo por você, vibrando com suas conquistas e segurando sua mão em qualquer momento. <br><br>
+            Mesmo morando na parte feliz do meu coração, você o conhece por completo (o lado feliz e o lado darkzinho das trevas). Por isso, obrigada por continuar aqui, sendo minha amiga, minha irmã, mesmo conhecendo todos os meus lados. Bia, obrigado por tudo.
+        </div>
+    </div>
+
+    <div id="pag-musica" class="pagina hidden">
+        <button class="btn-voltar" onclick="voltarMenu()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <div class="player-container">
+            <div class="polaroid">
+                <img src="map.jpeg" alt="Mapa">
+                <audio id="audio-player" src="mikrokosmos-bts.mp3"></audio>
+                <button class="btn-audio" onclick="toggleMusica()" id="btn-play-pause">Play</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pag-jogo" class="pagina hidden">
+        <button class="btn-voltar" onclick="voltarMenu()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <div id="timer-memorize"></div>
+        <div class="jogo-container" id="tabuleiro"></div>
+        <div id="mensagem-vitoria" class="hidden">
+            <img src="vida.png" alt="Vida">
+            <h2 style="font-family: var(--fonte-pena); font-size: 2.5rem;">Parabéns!</h2>
+            <button class="btn-audio" onclick="voltarMenu()">Voltar ao Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Navegação
+        function irParaMenu() {
+            document.getElementById('tela-entrada').classList.add('hidden');
+            document.getElementById('menu-principal').classList.remove('hidden');
+        }
+
+        function abrirPagina(id) {
+            document.getElementById('menu-principal').classList.add('hidden');
+            document.querySelectorAll('.pagina').forEach(p => p.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            
+            if(id === 'pag-galeria') renderGaleria();
+        }
+
+        function voltarMenu() {
+            document.querySelectorAll('.pagina').forEach(p => p.classList.add('hidden'));
+            document.getElementById('menu-principal').classList.remove('hidden');
+            const audio = document.getElementById('audio-player');
+            audio.pause();
+        }
+
+        // Galeria
+        function renderGaleria() {
+            const container = document.getElementById('container-fotos');
+            container.innerHTML = '';
+            for(let i=1; i<=8; i++) {
+                container.innerHTML += `<div class="polaroid"><img src="${i}.jpeg"></div>`;
+            }
+        }
+
+        // Música
+        function toggleMusica() {
+            const audio = document.getElementById('audio-player');
+            const btn = document.getElementById('btn-play-pause');
+            if (audio.paused) {
+                audio.play();
+                btn.innerText = "Pause";
+            } else {
+                audio.pause();
+                btn.innerText = "Play";
+            }
+        }
+
+        // Jogo da Memória
+        let cartasViradas = [];
+        let paresEncontrados = 0;
+
+        function iniciarJogo() {
+            const tabuleiro = document.getElementById('tabuleiro');
+            const timerDisplay = document.getElementById('timer-memorize');
+            const msgVitoria = document.getElementById('mensagem-vitoria');
+            
+            tabuleiro.innerHTML = '';
+            tabuleiro.classList.remove('hidden');
+            msgVitoria.classList.add('hidden');
+            cartasViradas = [];
+            paresEncontrados = 0;
+
+            let imagens = ['1.jpeg','2.jpeg','3.jpeg','4.jpeg','5.jpeg','6.jpeg','7.jpeg','8.jpeg'];
+            let deck = [...imagens, ...imagens].sort(() => Math.random() - 0.5);
+
+            deck.forEach(imgSrc => {
+                const card = document.createElement('div');
+                card.className = 'card flipped'; // Começa revelada
+                card.innerHTML = `
+                    <div class="card-back"></div>
+                    <div class="card-front"><img src="${imgSrc}"></div>
+                `;
+                card.dataset.valor = imgSrc;
+                tabuleiro.appendChild(card);
+            });
+
+            // Timer de memorização
+            let tempo = 5;
+            timerDisplay.innerText = `Memorize: ${tempo}s`;
+            let interval = setInterval(() => {
+                tempo--;
+                timerDisplay.innerText = `Memorize: ${tempo}s`;
+                if(tempo <= 0) {
+                    clearInterval(interval);
+                    timerDisplay.innerText = "";
+                    document.querySelectorAll('.card').forEach(c => {
+                        c.classList.remove('flipped');
+                        c.onclick = () => virarCarta(c);
+                    });
+                }
+            }, 1000);
+        }
+
+        function virarCarta(card) {
+            if(card.classList.contains('flipped') || cartasViradas.length === 2) return;
+
+            card.classList.add('flipped');
+            cartasViradas.push(card);
+
+            if(cartasViradas.length === 2) {
+                if(cartasViradas[0].dataset.valor === cartasViradas[1].dataset.valor) {
+                    paresEncontrados++;
+                    cartasViradas = [];
+                    if(paresEncontrados === 8) vitoria();
+                } else {
+                    setTimeout(() => {
+                        cartasViradas.forEach(c => c.classList.remove('flipped'));
+                        cartasViradas = [];
+                    }, 1000);
+                }
+            }
+        }
+
+        function vitoria() {
+            setTimeout(() => {
+                document.getElementById('tabuleiro').classList.add('hidden');
+                document.getElementById('mensagem-vitoria').classList.remove('hidden');
+                
+                // Explosão de confetes 3 vezes
+                let count = 0;
+                let interval = setInterval(() => {
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                    count++;
+                    if(count >= 3) clearInterval(interval);
+                }, 700);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
